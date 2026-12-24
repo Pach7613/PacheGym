@@ -81,7 +81,8 @@ window.Ranks = (() => {
 
   // relative => estándar por peso corporal; resto => maestría (editable o desde tu marca inicial).
   function exerciseRank(db, ex) {
-    const value = best(db, ex);
+    const rows = history(db, ex);
+    const value = Math.max(0, ...rows.map(h => h['1rm']));
     if (ex.relative) {
       const ratios = STD[ex.id] || STD[ex.lift] || (ex.id === 'sq_pause' ? STD.sq : null);
       if (ratios) {
@@ -91,7 +92,7 @@ window.Ranks = (() => {
       }
     }
     const custom = db.settings.thresholds[ex.id];
-    const first = history(db, ex)[0]?.['1rm'] || 0;
+    const first = rows[0]?.['1rm'] || 0;
     const marks = validThresholds(custom) ? custom
       : first ? [.8, .9, 1, 1.1, 1.2, 1.3, 1.45, 1.6, 1.8].map(m => first * m) : null;
     const base = { kind: 'maestria', label: 'Maestría de Máquina', custom: validThresholds(custom), marks };
@@ -178,10 +179,10 @@ window.Ranks = (() => {
       const age = Math.round((today - new Date(s.date).setHours(0, 0, 0, 0)) / 864e5);
       if (age < from || age >= days) return;
       s.exercises.forEach(e => {
-        const ex = all.get(e.exId), n = working(s, e.exId).length;
-        if (!ex || !e.sets.length) return;
+        const ex = all.get(e.exId);
+        if (!ex) return;
         const own = e.sets.filter(x => x.done && x.type !== 'W' && x.reps > 0).length;
-        if (!n) return;
+        if (!own) return;
         out[ex.muscle] += own;
         ex.secondary.forEach(m => { out[m] += own * .5; });
       });

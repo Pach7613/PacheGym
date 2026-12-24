@@ -17,7 +17,7 @@ window.Charts = (() => {
     return new Chart(canvas, {
       type, data: { labels, datasets },
       options: {
-        responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+        animation: false, responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
         plugins: { legend: { labels: { color: '#eef1f2', boxWidth: 12 } } }, scales, ...extra
       }
     });
@@ -44,9 +44,25 @@ window.Charts = (() => {
     ]);
   }
 
+  // Una sola pasada: máximo acumulado de cada levantamiento.
   function sbd(canvas, db) {
-    const points = db.sessions.map((s, i) => ({ date: s.date, ...window.Ranks.sbd({ ...db, sessions: db.sessions.slice(0, i + 1) }) }))
-      .filter(p => p.complete);
+    const R = window.Ranks, { bodyweight, sex } = db.profile;
+    const catalog = new Map(window.FORGE_DATA.catalog(db).map(e => [e.id, e]));
+    const best = { sq: 0, bp: 0, dl: 0 };
+    const points = [];
+    db.sessions.forEach(s => {
+      s.exercises.forEach(e => {
+        const ex = catalog.get(e.exId);
+        if (!ex?.lift) return;
+        e.sets.forEach(x => {
+          if (!x.done || x.type === 'W' || !(x.reps > 0)) return;
+          best[ex.lift] = Math.max(best[ex.lift], R.epley(R.load(ex, x.kg, bodyweight), x.reps));
+        });
+      });
+      if (!(best.sq && best.bp && best.dl)) return;
+      const total = best.sq + best.bp + best.dl;
+      points.push({ date: s.date, total, dots: R.dots(total, bodyweight, sex) });
+    });
     return draw(canvas, 'line', points.map(p => short(p.date)), [
       line('Total SBD (kg)', points.map(p => +p.total.toFixed(1)), css('--accent')),
       line('DOTS', points.map(p => +p.dots.toFixed(1)), css('--orange'), { yAxisID: 'y1' })

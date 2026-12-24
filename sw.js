@@ -1,4 +1,4 @@
-const CACHE = 'forge-v2';
+const CACHE = 'forge-v3';
 const SHELL = [
   './', './index.html', './manifest.json', './styles.css',
   './js/storage.js', './js/data.js', './js/ranks.js', './js/charts.js', './js/app.js'
@@ -47,11 +47,10 @@ self.addEventListener('fetch', event => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    if (req.mode === 'navigate') {
-      try { return await network; }
-      catch { return (await cache.match('./index.html')) || Response.error(); }
-    }
-    const hit = await cache.match(req);
+    // Cache-first para todo; `network` (arriba) refresca la copia en segundo plano.
+    const navigate = req.mode === 'navigate';
+    const hit = await cache.match(req, { ignoreSearch: navigate })
+      || (navigate && await cache.match('./index.html'));
     if (hit) return hit;
     try { return await network; }
     catch { return Response.error(); }

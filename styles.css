@@ -51,7 +51,15 @@ textarea{min-height:80px;resize:vertical}
 
 /* Series: dos líneas para usar con el pulgar */
 .set-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
-.set-top{grid-column:1/-1;display:grid;grid-template-columns:58px 1fr auto 58px;gap:8px;align-items:center}
+.set-top{grid-column:1/-1;display:grid;grid-template-columns:58px minmax(0,1fr) 58px;gap:6px 8px;align-items:center}
+.set-top>[id]{grid-column:1/-1;grid-row:1;min-width:0;line-height:1.35}
+.set-top>.type-btn{grid-column:1;grid-row:2}
+.set-top>.row{grid-column:2;grid-row:2;justify-self:end;flex-wrap:nowrap;gap:6px}
+.set-top>.row>button{min-width:44px;padding:0 8px}
+.set-top>.check{grid-column:3;grid-row:2}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.row3 .field{margin-bottom:0;min-width:0}
+.row3 input{min-width:0;padding:8px 6px;text-align:center}
 .set-row.done{background:color-mix(in srgb,var(--ok) 10%,transparent)}
 .type-btn{color:var(--accent);padding:0}
 .check{font-size:1.3rem;padding:0}
